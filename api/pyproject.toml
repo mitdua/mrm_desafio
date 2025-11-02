@@ -1,0 +1,19 @@
+[project]
+name = "mrm-api"
+version = "1.0.0"
+description = "API REST para consultar precios de criptomonedas"
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.115.5",
+    "uvicorn[standard]>=0.32.1",
+    "pydantic>=2.10.3",
+    "pydantic-settings>=2.6.1",
+    "sqlalchemy>=2.0.36",
+    "asyncpg>=0.30.0",
+    "python-dotenv>=1.0.1",
+    "dependency-injector>=4.48.2",
+    "loguru>=0.7.3",
+    "psycopg2-binary>=2.9.11",
+    "redis>=7.0.1",
+]

@@ -1,0 +1,73 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mrm_postgres
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data   
+    networks:
+      - mrm_network
+    restart: always
+
+
+  redis:
+    image: redis:7-alpine
+    container_name: mrm_redis
+    env_file:
+      - .env
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - mrm_network
+    command: redis-server
+    restart: always
+    
+  consumer:
+    build:
+      context: .
+      dockerfile: consumer/Dockerfile
+    container_name: mrm_consumer
+    env_file:
+      - .env
+    networks:
+      - mrm_network
+    depends_on:
+      - postgres
+      - redis
+    restart: always
+    
+  api:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: mrm_api
+    env_file:
+      - .env
+    ports:
+      - "${API_PORT:-8000}:8000"
+    networks:
+      - mrm_network
+    depends_on:
+      - consumer
+      - redis
+      - postgres
+    restart: always
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  mrm_network:
+    driver: bridge
